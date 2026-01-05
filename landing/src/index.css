@@ -1,0 +1,83 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: #000000;
+  color: #ffffff;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.card {
+  border: 1px solid #3B82F6;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+button {
+  background-color: transparent;
+  color: white;
+  border: 1px solid #3B82F6;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #3B82F6;
+}
+
+select {
+  background-color: black;
+  color: white;
+  border: 1px solid #3B82F6;
+  padding: 8px;
+  width: 100%;
+}
+
+h1,
+h2,
+h3 {
+  margin-top: 0;
+}
+
+.badge {
+  display: inline-block;
+  border: 1px solid #3B82F6;
+  padding: 4px 8px;
+  margin: 4px 6px 0 0;
+  font-size: 12px;
+}
+
+.loader {
+  border: 3px solid transparent;
+  border-top: 3px solid #646cffaa;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  animation: spin 1s linear infinite;
+  margin: 60px auto;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.loader-text {
+  text-align: center;
+  color: white;
+  margin-top: 12px;
+  font-size: 18px;
+}

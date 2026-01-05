@@ -1,0 +1,246 @@
+{
+  "name": "Generate Account QBR",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "generate-qbr",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "00ced7bf-a998-4292-a826-27a6f3c6801b",
+      "name": "Webhook",
+      "webhookId": "94c606d9-3e1a-4d2c-96e2-f3977a8e72d9"
+    },
+    {
+      "parameters": {
+        "url": "=https://vdennuhpersgjiebzosp.supabase.co/rest/v1/evidence?account_id=eq.{{$node[\"Webhook\"].json.body.account_id}}\n",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_secret_K7yD3GCyzEMA-6I1KwdzZQ_pCdzLa0P"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkZW5udWhwZXJzZ2ppZWJ6b3NwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc1MTA2MDcsImV4cCI6MjA4MzA4NjYwN30.tFhE1eCKvoKrXBqh4Riklya-uH62gybQcOTqxmGyhwg"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "2f980d10-3ebb-4e1e-a451-11ef170d366f",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// All evidence rows from Supabase\nconst evidence = items.map(i => i.json);\n\n// Group evidence by type\nconst usage = evidence.filter(e => e.type === 'usage');\nconst support = evidence.filter(e => e.type === 'support');\nconst updates = evidence.filter(e => e.type === 'update');\n\n// Build QBR output (structured + traceable)\nconst qbr = {\n  account_summary: {\n    claim: usage.length\n      ? 'Recent usage patterns indicate declining engagement'\n      : 'No significant usage risks detected',\n    evidence_ids: usage.map(e => e.id)\n  },\n\n  risks: support.map(s => ({\n    claim: 'Open support issue may impact customer satisfaction',\n    evidence_ids: [s.id]\n  })),\n\n  product_updates: updates.map(u => ({\n    note: u.summary,\n    evidence_ids: [u.id]\n  })),\n  renewal_plan: {\n  outlook:\n    usage.length > 0 || support.length > 0\n      ? 'At Risk'\n      : 'On Track',\n\n  summary:\n    usage.length > 0 || support.length > 0\n      ? 'Renewal risk is elevated due to declining engagement and active support issues. Focus should be placed on adoption recovery and timely issue resolution.'\n      : 'Renewal outlook is positive based on stable engagement and absence of critical risk signals.',\n\n  evidence_ids: [\n    ...usage.map(e => e.id),\n    ...support.map(e => e.id),\n  ],\n},\n\n\n  actions: [\n    {\n      action_type: 'renewal',\n      description: 'Schedule executive check-in to review engagement and risks',\n      linked_evidence_ids: [\n        ...usage.map(e => e.id),\n        ...support.map(e => e.id)\n      ]\n    }\n  ]\n  \n};\n\nreturn [{ json: qbr }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "f8ae65ae-3067-4aa4-a5a8-f4bf5a8a94f6",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vdennuhpersgjiebzosp.supabase.co/rest/v1/qbr_runs",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_secret_K7yD3GCyzEMA-6I1KwdzZQ_pCdzLa0P"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkZW5udWhwZXJzZ2ppZWJ6b3NwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc1MTA2MDcsImV4cCI6MjA4MzA4NjYwN30.tFhE1eCKvoKrXBqh4Riklya-uH62gybQcOTqxmGyhwg"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "account_id",
+              "value": "={{$node[\"Webhook\"].json.body.account_id}}"
+            },
+            {
+              "name": "status",
+              "value": "completed"
+            },
+            {
+              "name": "output",
+              "value": "={{$json}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        624,
+        0
+      ],
+      "id": "55895d61-afed-4a6b-84a1-5e4a0250079e",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vdennuhpersgjiebzosp.supabase.co/rest/v1/actions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_secret_K7yD3GCyzEMA-6I1KwdzZQ_pCdzLa0P"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkZW5udWhwZXJzZ2ppZWJ6b3NwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc1MTA2MDcsImV4cCI6MjA4MzA4NjYwN30.tFhE1eCKvoKrXBqh4Riklya-uH62gybQcOTqxmGyhwg"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation "
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "qbr_id",
+              "value": "={{ $json.qbr_id }}"
+            },
+            {
+              "name": "action_type",
+              "value": "={{$json.action_type}}"
+            },
+            {
+              "name": "description",
+              "value": "={{$json.description}}"
+            },
+            {
+              "name": "linked_evidence_ids",
+              "value": "={{$json.linked_evidence_ids}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1360,
+        0
+      ],
+      "id": "f3e32ffa-5245-45ea-aa99-8a2f72acf67f",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const qbrId = $json.id;\nconst actions = $json.output.actions || [];\n\nreturn actions.map(action => ({\n  json: {\n    ...action,\n    qbr_id: qbrId\n  }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "d62d5cd7-c2c3-462e-9b47-85b1d95a76d9",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "067991a4-438c-42db-91fd-33c7d6f8b692",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "073ec4448b19a8d254cf5085df69681cf2e632ca1091fb19ab9ef5c961c8ce15"
+  },
+  "id": "OT1sxdIWSuR5jp5D",
+  "tags": []
+}
